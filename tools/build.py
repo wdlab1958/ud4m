@@ -43,6 +43,12 @@ def patch_menu(s, active_ai):
     return s.replace('<a title="Home" href="https://ud4m.com/">', '<a title="Home" href="/">')
 
 
+def relativize(s, rel):
+    """사이트 내부 링크를 상대 경로로 바꿔 어느 경로(ud4m.com, GitHub Pages, 로컬)에서도 동작하게 한다."""
+    s = re.sub(r'(?<=["(])/ai-platform/', rel + "ai-platform/", s)
+    return s.replace('<a title="Home" href="/">', f'<a title="Home" href="{rel or "./"}">')
+
+
 # ---------------------------------------------------------------- Uncode 마크업
 def row(inner, cls="", pad="single-top-padding single-bottom-padding double-h-padding"):
     i = next(_ids)
@@ -193,6 +199,7 @@ def page(slug, title, desc, body):
     css = f'<link rel="stylesheet" id="ai-platform-css" href="{BASE}assets/css/ai-platform.css" media="all" />\n'
     s = s.replace("</head>", css + "</head>", 1)
 
+    s = relativize(s, "../" * (1 + slug.count("/")))
     out = ROOT / "ai-platform" / slug / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(s, encoding="utf-8")
@@ -201,7 +208,7 @@ def page(slug, title, desc, body):
 
 def home():
     s = patch_menu((TPL / "home.html").read_text(encoding="utf-8"), active_ai=False)
-    (ROOT / "index.html").write_text(s, encoding="utf-8")
+    (ROOT / "index.html").write_text(relativize(s, ""), encoding="utf-8")
     print("wrote index.html", len(s))
 
 
